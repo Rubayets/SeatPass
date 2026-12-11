@@ -124,6 +124,13 @@ require __DIR__ . '/partials/header.php';
 
                 <?php if (isset($errors['general'])): ?>
                     <div class="alert alert-danger"><?= View::e($errors['general']) ?></div>
+                <?php elseif ($errors !== []): ?>
+                    <div class="alert alert-danger">
+                        Please fix the highlighted fields below before publishing.
+                        <?php if (isset($errors['banner'])): ?>
+                            <br><strong>Banner:</strong> <?= View::e($errors['banner']) ?>
+                        <?php endif; ?>
+                    </div>
                 <?php endif; ?>
 
                 <form method="post" action="<?= View::e(View::url('/manage-events.php' . ($isEditing ? '?edit=' . (int) $editingEvent['id'] : ''))) ?>" enctype="multipart/form-data" class="needs-validation" novalidate>
@@ -232,14 +239,26 @@ require __DIR__ . '/partials/header.php';
                                 <?php foreach ($managedEvents as $item): ?>
                                     <tr>
                                         <td>
-                                            <a href="<?= View::e(View::url('/event.php?id=' . (int) $item['id'])) ?>" class="fw-semibold text-decoration-none">
-                                                <?= View::e((string) $item['title']) ?>
-                                            </a>
-                                            <div class="small text-muted">
-                                                <?= View::e((string) $item['category']) ?> &bull; <?= View::e((string) $item['venue']) ?>
-                                                <?php if (Auth::isAdmin()): ?>
-                                                    <br>By <?= View::e((string) $item['organiser_name']) ?>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <?php if (!empty($item['banner_path'])): ?>
+                                                    <img
+                                                        src="<?= View::e(View::url('/uploads/' . basename((string) $item['banner_path']))) ?>"
+                                                        alt="<?= View::e((string) $item['title']) ?> banner"
+                                                        class="rounded border flex-shrink-0"
+                                                        style="width: 48px; height: 36px; object-fit: cover;"
+                                                    >
                                                 <?php endif; ?>
+                                                <div>
+                                                    <a href="<?= View::e(View::url('/event.php?id=' . (int) $item['id'])) ?>" class="fw-semibold text-decoration-none">
+                                                        <?= View::e((string) $item['title']) ?>
+                                                    </a>
+                                                    <div class="small text-muted">
+                                                        <?= View::e((string) $item['category']) ?> &bull; <?= View::e((string) $item['venue']) ?>
+                                                        <?php if (Auth::isAdmin()): ?>
+                                                            <br>By <?= View::e((string) $item['organiser_name']) ?>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </td>
                                         <td class="small">
