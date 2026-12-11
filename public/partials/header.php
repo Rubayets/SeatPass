@@ -39,6 +39,14 @@ if ($currentPath === '' || $currentPath === 'public') {
                 <li class="nav-item">
                     <a class="nav-link <?= $currentPath === 'index.php' ? 'active' : '' ?>" href="<?= View::e(View::url('/index.php')) ?>">Home</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= ($currentPath === 'events.php' || $currentPath === 'event.php') ? 'active' : '' ?>" href="<?= View::e(View::url('/events.php')) ?>">Events</a>
+                </li>
+                <?php if (Auth::isOrganiserOrAdmin()): ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $currentPath === 'manage-events.php' ? 'active' : '' ?>" href="<?= View::e(View::url('/manage-events.php')) ?>">Manage Events</a>
+                    </li>
+                <?php endif; ?>
             </ul>
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <?php if ($currentUser !== null): ?>

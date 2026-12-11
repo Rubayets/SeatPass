@@ -5,10 +5,21 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
 use SeatPass\Core\Auth;
+use SeatPass\Core\Database;
 use SeatPass\Core\View;
+use SeatPass\Models\Event;
 
 $pageTitle = 'SeatPass — Community Event Ticketing';
 $user = Auth::user();
+$upcomingEvents = [];
+
+try {
+    $eventModel = new Event(Database::getConnection());
+    $upcoming = $eventModel->listPublicUpcoming([], 1, 3);
+    $upcomingEvents = $upcoming['items'];
+} catch (Throwable $e) {
+    $upcomingEvents = [];
+}
 
 require __DIR__ . '/partials/header.php';
 ?>
@@ -21,11 +32,11 @@ require __DIR__ . '/partials/header.php';
                 Publish events with fixed seat limits, issue digital QR tickets, automate waitlist promotions, and check guests in live at the door.
             </p>
             <div class="d-flex flex-wrap gap-2">
+                <a href="<?= View::e(View::url('/events.php')) ?>" class="btn btn-light text-primary fw-semibold">Browse Events</a>
                 <?php if ($user === null): ?>
-                    <a href="<?= View::e(View::url('/signup.php')) ?>" class="btn btn-light text-primary fw-semibold">Create Attendee Account</a>
-                    <a href="<?= View::e(View::url('/login.php')) ?>" class="btn btn-outline-light">Log In</a>
-                <?php else: ?>
-                    <a href="<?= View::e(View::url('/profile.php')) ?>" class="btn btn-light text-primary fw-semibold">Manage Profile</a>
+                    <a href="<?= View::e(View::url('/signup.php')) ?>" class="btn btn-outline-light">Create Account</a>
+                <?php elseif (Auth::isOrganiserOrAdmin()): ?>
+                    <a href="<?= View::e(View::url('/manage-events.php')) ?>" class="btn btn-outline-light">Manage Events</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -48,6 +59,20 @@ require __DIR__ . '/partials/header.php';
         </div>
     </div>
 </section>
+
+<?php if ($upcomingEvents !== []): ?>
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">Upcoming Public Events</h2>
+            <a href="<?= View::e(View::url('/events.php')) ?>" class="btn btn-outline-primary btn-sm">View All Events</a>
+        </div>
+        <div class="row g-4">
+            <?php foreach ($upcomingEvents as $event): ?>
+                <?php require __DIR__ . '/partials/event-card.php'; ?>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endif; ?>
 
 <section class="row g-3">
     <div class="col-md-4">
