@@ -1,6 +1,10 @@
 Options -Indexes
 RewriteEngine On
 
+# Hide dotfiles (.htaccess, .gitkeep) and internal partials
+RewriteRule (^|/)\. - [R=404,L]
+RewriteRule ^partials/ - [R=404,L]
+
 # Route missing files or folders to the custom SeatPass 404 page
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

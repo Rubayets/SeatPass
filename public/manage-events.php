@@ -89,7 +89,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $errors = $res['errors'];
         if ($editingEvent === null && $targetId > 0) {
-            $editingEvent = $eventModel->findById($targetId);
+            $candidate = $eventModel->findById($targetId);
+            if ($candidate !== null && (Auth::isAdmin() || (int) $candidate['organiser_id'] === $currentUser['id'])) {
+                $editingEvent = $candidate;
+            }
         }
     }
 }
