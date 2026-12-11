@@ -81,6 +81,6 @@ All seed accounts use the password **`Password123!`**:
 
 ## Build Phases
 - **Phase 1 (Complete):** Repo & Git workflow, ER schema & seed SQL, PDO Database layer, Session/CSRF/Validator helpers, Signup/Login/Logout/Profile, Role middleware, custom 404.
-- **Phase 2:** Manage Events CRUD, 2 MB JPG/PNG banner uploads, Home & Events search/filter/pagination (10 per page), Event Details.
-- **Phase 3:** Transactional seat-limit registration, My Tickets QR code view, live `fetch()` cancellation & FIFO waitlist promotion.
-- **Phase 4:** Live `fetch()` door Check-In (one-time enforcement), Admin/Organiser Dashboard stats, CSV roster export.
+- **Phase 2 (Complete):** Manage Events CRUD, 2 MB JPG/PNG banner uploads, Home & Events search/filter/pagination (10 per page), Event Details.
+- **Phase 3 (Complete):** Transactional seat-limit registration, My Tickets QR code view, live `fetch()` cancellation & FIFO waitlist promotion.
+- **Phase 4 (Complete):** Live `fetch()` door Check-In (one-time enforcement), Admin/Organiser Dashboard stats, CSV roster export.

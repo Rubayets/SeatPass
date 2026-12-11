@@ -51,6 +51,12 @@ if ($currentPath === '' || $currentPath === 'public') {
                     <li class="nav-item">
                         <a class="nav-link <?= $currentPath === 'manage-events.php' ? 'active' : '' ?>" href="<?= View::e(View::url('/manage-events.php')) ?>">Manage Events</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $currentPath === 'check-in.php' ? 'active' : '' ?>" href="<?= View::e(View::url('/check-in.php')) ?>">Check-In</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $currentPath === 'dashboard.php' ? 'active' : '' ?>" href="<?= View::e(View::url('/dashboard.php')) ?>">Dashboard</a>
+                    </li>
                 <?php endif; ?>
             </ul>
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">

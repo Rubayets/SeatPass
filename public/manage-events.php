@@ -257,6 +257,8 @@ require __DIR__ . '/partials/header.php';
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-end text-nowrap">
+                                            <a href="<?= View::e(View::url('/check-in.php?event_id=' . (int) $item['id'])) ?>" class="btn btn-outline-secondary btn-sm">Check-In</a>
+                                            <a href="<?= View::e(View::url('/export-csv.php?event_id=' . (int) $item['id'])) ?>" class="btn btn-outline-success btn-sm">CSV</a>
                                             <a href="<?= View::e(View::url('/manage-events.php?edit=' . (int) $item['id'])) ?>" class="btn btn-outline-primary btn-sm">Edit</a>
                                             <form method="post" action="<?= View::e(View::url('/manage-events.php')) ?>" class="d-inline">
                                                 <?= Csrf::input() ?>
