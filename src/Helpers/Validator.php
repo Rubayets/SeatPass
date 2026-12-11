@@ -83,6 +83,59 @@ final class Validator
     }
 
     /**
+     * Validates event creation and update fields.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, string>
+     */
+    public static function validateEvent(array $input): array
+    {
+        $errors = [];
+
+        $title = trim((string) ($input['title'] ?? ''));
+        $category = trim((string) ($input['category'] ?? ''));
+        $venue = trim((string) ($input['venue'] ?? ''));
+        $eventDate = trim((string) ($input['event_date'] ?? ''));
+        $eventTime = trim((string) ($input['event_time'] ?? ''));
+        $seatLimitRaw = trim((string) ($input['seat_limit'] ?? ''));
+        $description = trim((string) ($input['description'] ?? ''));
+
+        if (mb_strlen($title) < 3 || mb_strlen($title) > 150) {
+            $errors['title'] = 'Event title must be between 3 and 150 characters.';
+        }
+
+        if (mb_strlen($category) < 2 || mb_strlen($category) > 60) {
+            $errors['category'] = 'Category must be between 2 and 60 characters.';
+        }
+
+        if (mb_strlen($venue) < 2 || mb_strlen($venue) > 150) {
+            $errors['venue'] = 'Venue must be between 2 and 150 characters.';
+        }
+
+        $parsedDate = \DateTimeImmutable::createFromFormat('Y-m-d', $eventDate);
+        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $eventDate) {
+            $errors['event_date'] = 'Please enter a valid date (YYYY-MM-DD).';
+        }
+
+        if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $eventTime)) {
+            $errors['event_time'] = 'Please enter a valid time (HH:MM).';
+        }
+
+        $seatLimit = filter_var($seatLimitRaw, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 100000],
+        ]);
+        if ($seatLimit === false) {
+            $errors['seat_limit'] = 'Seat limit must be a whole number between 1 and 100,000.';
+        }
+
+        if (mb_strlen($description) < 10 || mb_strlen($description) > 5000) {
+            $errors['description'] = 'Description must be between 10 and 5000 characters.';
+        }
+
+        return $errors;
+    }
+
+    /**
      * Shared validation for full name and email address.
      *
      * @param array<string, mixed> $input
