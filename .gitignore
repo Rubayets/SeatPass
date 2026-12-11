@@ -1,0 +1,17 @@
+# Local DB credentials & environment overrides
+.env
+config/database.php
+
+# Uploaded event banners during local testing
+public/uploads/*
+!public/uploads/.htaccess
+!public/uploads/.gitkeep
+
+# Composer packages (if added later)
+vendor/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
