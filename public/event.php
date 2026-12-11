@@ -5,9 +5,13 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
 use SeatPass\Core\Auth;
+use SeatPass\Core\Csrf;
 use SeatPass\Core\Database;
+use SeatPass\Core\Session;
 use SeatPass\Core\View;
 use SeatPass\Models\Event;
+use SeatPass\Models\Ticket;
+use SeatPass\Services\RegistrationService;
 
 $eventId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 if ($eventId === false || $eventId <= 0) {
@@ -15,9 +19,31 @@ if ($eventId === false || $eventId <= 0) {
 }
 
 $event = null;
+$activeTicket = null;
+$currentUser = Auth::user();
+
 try {
-    $eventModel = new Event(Database::getConnection());
+    $pdo = Database::getConnection();
+    $eventModel = new Event($pdo);
+    $ticketModel = new Ticket($pdo);
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        Auth::requireAuth();
+        if (!Csrf::verifyRequest()) {
+            Session::flash('danger', 'Your form token expired. Please try registering again.');
+            View::redirect('/event.php?id=' . (int) $eventId);
+        }
+
+        $regService = new RegistrationService($pdo, $ticketModel);
+        $res = $regService->register((int) Auth::id(), (int) $eventId);
+        Session::flash($res['ok'] ? ($res['status'] === 'confirmed' ? 'success' : 'info') : 'danger', $res['message']);
+        View::redirect('/event.php?id=' . (int) $eventId);
+    }
+
     $event = $eventModel->findById((int) $eventId);
+    if ($event !== null && $currentUser !== null) {
+        $activeTicket = $ticketModel->findActiveForUserAndEvent($currentUser['id'], (int) $eventId);
+    }
 } catch (Throwable $e) {
     View::abort(500, 'Database Error', 'Unable to load event details right now.');
 }
@@ -86,18 +112,31 @@ require __DIR__ . '/partials/header.php';
                         <?php endif; ?>
                     </p>
 
-                    <?php if ($isClosed): ?>
+                    <?php if ($activeTicket !== null): ?>
+                        <?php if ($activeTicket['status'] === 'confirmed'): ?>
+                            <div class="alert alert-success mb-3">
+                                <strong>Seat Confirmed!</strong><br>
+                                Ticket Code: <code><?= View::e((string) $activeTicket['ticket_code']) ?></code>
+                            </div>
+                        <?php else: ?>
+                            <div class="alert alert-warning mb-3">
+                                <strong>On Waitlist</strong><br>
+                                You will be promoted automatically if a seat opens up.
+                            </div>
+                        <?php endif; ?>
+                        <a href="<?= View::e(View::url('/my-tickets.php')) ?>" class="btn btn-outline-primary w-100">View in My Tickets</a>
+                    <?php elseif ($isClosed): ?>
                         <div class="alert alert-secondary mb-0">Registrations are closed for this event.</div>
                     <?php elseif ($currentUser === null): ?>
                         <a href="<?= View::e(View::url('/login.php')) ?>" class="btn btn-primary w-100 mb-2">Log In to Register</a>
                         <a href="<?= View::e(View::url('/signup.php')) ?>" class="btn btn-outline-primary w-100 btn-sm">Create Account</a>
                     <?php else: ?>
-                        <button type="button" class="btn btn-primary w-100" disabled>
-                            <?= $remaining > 0 ? 'Register for Seat (Phase 3)' : 'Join Waitlist (Phase 3)' ?>
-                        </button>
-                        <small class="d-block text-muted text-center mt-2">
-                            Ticket issuing &amp; waitlist promotion arrive in Phase 3.
-                        </small>
+                        <form method="post" action="<?= View::e(View::url('/event.php?id=' . (int) $event['id'])) ?>">
+                            <?= Csrf::input() ?>
+                            <button type="submit" class="btn <?= $remaining > 0 ? 'btn-primary' : 'btn-warning' ?> w-100 fw-semibold">
+                                <?= $remaining > 0 ? 'Register for Seat' : 'Join Waitlist' ?>
+                            </button>
+                        </form>
                     <?php endif; ?>
                 </div>
             </div>
