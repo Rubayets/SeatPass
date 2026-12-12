@@ -2,6 +2,15 @@
 
 SeatPass gives campus clubs and local community groups one place to publish free events with a fixed seat limit. Attendees claim a digital QR ticket or join an automatic FIFO waitlist when an event fills up, and organisers check guests in at the door without spreadsheets or paper lists.
 
+## Live Interactive Demo (GitHub Pages)
+Because GitHub Pages hosts static files (HTML/CSS/JS) rather than PHP/MySQL, the `docs/` folder provides a browser-based interactive simulation of the complete SeatPass UI (`localStorage`-backed, with a 1-click role switcher, QR codes, waitlist promotion, live check-in, dashboard, and CSV export).
+
+To enable it on GitHub:
+1. Open your repository **Settings** → **Pages**.
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+3. Select branch **`main`** and folder **`/docs`**, then click **Save**.
+4. Your demo will be live at `https://<your-username>.github.io/<your-repo>/`.
+
 ## Tech Stack
 - **Frontend:** HTML5, CSS3, Bootstrap 5, Vanilla JS (`fetch`)
 - **Backend:** PHP 8+ (OOP, PDO prepared statements, `password_hash()` / `password_verify()`, CSRF & session security)
