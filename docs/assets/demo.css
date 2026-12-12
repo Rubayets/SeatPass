@@ -1,0 +1,55 @@
+.brand-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #0d6efd;
+    color: #fff;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.hero-card {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    color: #fff;
+    border-radius: 1rem;
+}
+
+.step-pill {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    background: rgba(13, 110, 253, 0.12);
+    color: #0d6efd;
+    flex-shrink: 0;
+}
+
+.event-banner-thumb {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+}
+
+.event-banner-placeholder {
+    width: 100%;
+    height: 170px;
+    background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+}
+
+.event-banner-hero {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+}
+
+.demo-ribbon {
+    background: #eff6ff;
+    border-bottom: 1px solid #bfdbfe;
+    font-size: 0.875rem;
+}
